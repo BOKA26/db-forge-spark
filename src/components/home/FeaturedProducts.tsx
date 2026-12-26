@@ -4,12 +4,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Link } from 'react-router-dom';
-import { Star, TrendingUp } from 'lucide-react';
+import { TrendingUp } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export const FeaturedProducts = () => {
   const { data: products, isLoading } = useQuery({
     queryKey: ['featured-products'],
+    retry: 1,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('products')
@@ -94,10 +95,6 @@ export const FeaturedProducts = () => {
                         <p className="text-xl md:text-2xl font-bold text-primary">
                           {product.prix.toLocaleString()} <span className="text-sm font-normal">FCFA</span>
                         </p>
-                        <div className="flex items-center gap-1 text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">
-                          <Star className="w-3.5 h-3.5 fill-accent text-accent" />
-                          <span className="font-semibold">4.5</span>
-                        </div>
                       </div>
                     </div>
                   </CardContent>

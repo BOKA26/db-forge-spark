@@ -76,7 +76,7 @@ const Home = () => {
     <div className="flex min-h-screen flex-col pb-20 md:pb-4">
       <SEOHead 
         title="Marketplace Africain - Produits Authentiques & Fabricants Vérifiés"
-        description="Découvrez des milliers de produits africains authentiques. Achetez directement auprès de fabricants vérifiés. Livraison rapide et sécurisée."
+        description="Achetez en gros auprès de fabricants vérifiés. Livraison rapide et sécurisée."
         keywords="marketplace africain, produits africains, fabricants africains, e-commerce afrique, achats en ligne"
       />
       <Navbar />
@@ -116,7 +116,7 @@ const Home = () => {
             <div className="flex-1 flex gap-2 items-center bg-muted/50 border rounded-xl px-3 py-2">
               <Input
                 type="text"
-                placeholder="paillis agricole 🏗️"
+                placeholder="Rechercher un produit ou un fabricant"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && handleSearch()}

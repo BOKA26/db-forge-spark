@@ -18,7 +18,7 @@ export const HeroSection = () => {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
             <TrendingUp className="w-4 h-4 text-primary" />
-            <span className="text-sm font-medium text-primary">Plateforme N°1 du Commerce Africain</span>
+            <span className="text-sm font-medium text-primary">Vente en gros en Afrique de l'Ouest</span>
           </div>
           
           <div className="space-y-4 md:space-y-6 max-w-4xl">
@@ -27,7 +27,7 @@ export const HeroSection = () => {
               <span className="text-primary">Produits Africains</span>
             </h1>
             <p className="text-lg md:text-xl lg:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Des milliers de produits authentiques, livrés directement depuis les fabricants africains. Qualité garantie, prix compétitifs.
+              Achetez directement auprès des fabricants et des grossistes, puis suivez votre commande jusqu'à la livraison.
             </p>
           </div>
 
@@ -60,15 +60,15 @@ export const HeroSection = () => {
               <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center mb-4">
                 <ShoppingBag className="w-8 h-8 md:w-10 md:h-10 text-primary" />
               </div>
-              <h3 className="font-bold text-lg md:text-xl text-foreground mb-1">10,000+ Produits</h3>
-              <p className="text-sm md:text-base text-muted-foreground">Catalogue varié et authentique</p>
+              <h3 className="font-bold text-lg md:text-xl text-foreground mb-1">Un catalogue par métier</h3>
+              <p className="text-sm md:text-base text-muted-foreground">Machines, meubles, énergie, auto…</p>
             </div>
             <div className="flex flex-col items-center p-6 md:p-8 bg-card rounded-2xl border-2 border-border hover:border-primary/50 transition-colors shadow-sm">
               <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-african-green/20 to-african-green/5 flex items-center justify-center mb-4">
                 <Store className="w-8 h-8 md:w-10 md:h-10 text-african-green" />
               </div>
-              <h3 className="font-bold text-lg md:text-xl text-foreground mb-1">500+ Fabricants</h3>
-              <p className="text-sm md:text-base text-muted-foreground">Vérifiés et fiables</p>
+              <h3 className="font-bold text-lg md:text-xl text-foreground mb-1">Des boutiques contrôlées</h3>
+              <p className="text-sm md:text-base text-muted-foreground">Validées avant la mise en ligne</p>
             </div>
             <div className="flex flex-col items-center p-6 md:p-8 bg-card rounded-2xl border-2 border-border hover:border-primary/50 transition-colors shadow-sm">
               <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-gradient-to-br from-accent/20 to-accent/5 flex items-center justify-center mb-4">

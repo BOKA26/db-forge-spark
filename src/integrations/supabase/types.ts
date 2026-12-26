@@ -9,10 +9,7 @@ export type Json =
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "13.0.5"
-  }
-  public: {
+  bokatrade: {
     Tables: {
       beta_sellers: {
         Row: {
@@ -781,66 +778,6 @@ export type Database = {
           },
         ]
       }
-      profiles: {
-        Row: {
-          created_at: string | null
-          email: string | null
-          full_name: string | null
-          id: string
-          phone: string | null
-          role: string | null
-          updated_at: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          email?: string | null
-          full_name?: string | null
-          id: string
-          phone?: string | null
-          role?: string | null
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          email?: string | null
-          full_name?: string | null
-          id?: string
-          phone?: string | null
-          role?: string | null
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
-      projects: {
-        Row: {
-          created_at: string
-          description: string
-          id: string
-          image: string
-          link: string
-          tags: string[]
-          title: string
-        }
-        Insert: {
-          created_at?: string
-          description: string
-          id?: string
-          image: string
-          link: string
-          tags?: string[]
-          title: string
-        }
-        Update: {
-          created_at?: string
-          description?: string
-          id?: string
-          image?: string
-          link?: string
-          tags?: string[]
-          title?: string
-        }
-        Relationships: []
-      }
       shops: {
         Row: {
           adresse: string | null
@@ -917,21 +854,21 @@ export type Database = {
           created_at: string | null
           id: string
           is_active: boolean | null
-          role: Database["public"]["Enums"]["app_role"]
+          role: Database["bokatrade"]["Enums"]["app_role"]
           user_id: string
         }
         Insert: {
           created_at?: string | null
           id?: string
           is_active?: boolean | null
-          role: Database["public"]["Enums"]["app_role"]
+          role: Database["bokatrade"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
           created_at?: string | null
           id?: string
           is_active?: boolean | null
-          role?: Database["public"]["Enums"]["app_role"]
+          role?: Database["bokatrade"]["Enums"]["app_role"]
           user_id?: string
         }
         Relationships: []
@@ -1022,13 +959,11 @@ export type Database = {
       }
     }
     Functions: {
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
+      personnes: { Args: never; Returns: { role: string; id: string; nom: string; email: string }[] }
+      payer_commandes: { Args: { p_commandes: string[]; p_acheteur: string }; Returns: string }
+      assigner_livreur: { Args: { p_commande: string }; Returns: string }
+      confirmer_reception: { Args: { p_commande: string; p_acheteur: string }; Returns: boolean }
+      regulariser_paiements: { Args: { p_limite?: number }; Returns: Json }
     }
     Enums: {
       app_role:
@@ -1047,7 +982,7 @@ export type Database = {
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "bokatrade">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends

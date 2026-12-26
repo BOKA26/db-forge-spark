@@ -14,7 +14,8 @@ import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 
 // Eager load critical pages
 import Home from "./pages/Home";
-import Login from "./pages/Auth/Login";
+import Connexion from "./demo/Connexion";
+import { BarreDemo } from "./demo/BarreDemo";
 import NotFound from "./pages/NotFound";
 
 // Lazy load non-critical pages for better mobile performance
@@ -25,11 +26,6 @@ const FounderDossier = lazy(() => import("./pages/Investors/FounderDossier"));
 const TractionReport = lazy(() => import("./pages/Investors/TractionReport"));
 const SlideDeck = lazy(() => import("./pages/Investors/SlideDeck"));
 const VideoPitch = lazy(() => import("./pages/Investors/VideoPitch"));
-const Register = lazy(() => import("./pages/Auth/Register"));
-const AdminRegister = lazy(() => import("./pages/Auth/AdminRegister"));
-const AdminLogin = lazy(() => import("./pages/Auth/AdminLogin"));
-const ResetPassword = lazy(() => import("./pages/Auth/ResetPassword"));
-const UpdatePassword = lazy(() => import("./pages/Auth/UpdatePassword"));
 const UserProfile = lazy(() => import("./pages/Profile/UserProfile"));
 const ProductList = lazy(() => import("./pages/Products/ProductList"));
 const AddProduct = lazy(() => import("./pages/Products/AddProduct"));
@@ -94,6 +90,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AuthProvider>
+            <BarreDemo />
             <Breadcrumbs />
             <div className="pb-16 md:pb-0">
               <Suspense fallback={<LoadingFallback />}>
@@ -107,12 +104,9 @@ const App = () => (
               <Route path="/traction-report" element={<TractionReport />} />
               <Route path="/pitch-deck" element={<SlideDeck />} />
               <Route path="/video-pitch" element={<VideoPitch />} />
-              <Route path="/connexion" element={<Login />} />
-              <Route path="/inscription" element={<Register />} />
-              <Route path="/secure-admin-registration-2024" element={<AdminRegister />} />
-              <Route path="/secure-admin-login-2024" element={<AdminLogin />} />
-              <Route path="/mot-de-passe-oublie" element={<ResetPassword />} />
-              <Route path="/nouveau-mot-de-passe" element={<UpdatePassword />} />
+              <Route path="/connexion" element={<Connexion />} />
+              <Route path="/inscription" element={<Connexion />} />
+              <Route path="/login" element={<Connexion />} />
               <Route path="/produits" element={<ProductList />} />
               <Route path="/produit/:id" element={<ProductDetail />} />
               <Route path="/categories" element={<CategoriesPage />} />

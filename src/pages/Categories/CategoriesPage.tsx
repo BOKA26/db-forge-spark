@@ -91,10 +91,6 @@ const CategoriesPage = () => {
                   const images = Array.isArray(product.images) && product.images.length > 0 
                     ? product.images.map(String) 
                     : [];
-                  const randomMOQ = Math.floor(Math.random() * 5) + 1;
-                  const randomUnit = ['pièces', 'paires', 'jeu'][Math.floor(Math.random() * 3)];
-                  const hasDiscount = Math.random() > 0.7;
-                  const originalPrice = hasDiscount ? Math.floor(product.prix * 1.3) : null;
 
                   return (
                     <Link key={product.id} to={`/produit/${product.id}`}>
@@ -126,17 +122,8 @@ const CategoriesPage = () => {
                               <p className="font-bold text-base md:text-lg">
                                 {product.prix.toLocaleString()} FCFA
                               </p>
-                              {hasDiscount && originalPrice && (
-                                <p className="text-xs text-muted-foreground line-through">
-                                  {originalPrice.toLocaleString()} FCFA
-                                </p>
-                              )}
                             </div>
 
-                            {/* MOQ */}
-                            <p className="text-xs text-muted-foreground">
-                              Quantité min. : {randomMOQ} {randomUnit}
-                            </p>
                           </div>
                         </CardContent>
                       </Card>

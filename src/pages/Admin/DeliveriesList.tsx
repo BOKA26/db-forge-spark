@@ -46,9 +46,9 @@ export default function DeliveriesList() {
         .select(`
           *,
           orders(montant, adresse_livraison, telephone_destinataire, nom_destinataire, products(nom)),
-          users!deliveries_acheteur_id_fkey(nom, telephone),
-          users!deliveries_vendeur_id_fkey(nom),
-          users!deliveries_livreur_id_fkey(nom, telephone)
+          acheteur:users!deliveries_acheteur_id_fkey(nom, telephone),
+          vendeur:users!deliveries_vendeur_id_fkey(nom),
+          livreur:users!deliveries_livreur_id_fkey(nom, telephone)
         `)
         .order('created_at', { ascending: false });
 
@@ -80,8 +80,8 @@ export default function DeliveriesList() {
 
     setTrackingDialog({
       deliveryId: delivery.id,
-      courierName: (delivery as any).users_deliveries_livreur_id_fkey?.nom || 'Non assigné',
-      buyerName: (delivery as any).users_deliveries_acheteur_id_fkey?.nom || '-',
+      courierName: (delivery as any).livreur?.nom || 'Non assigné',
+      buyerName: (delivery as any).acheteur?.nom || '-',
       productName: delivery.orders?.products?.nom || '-',
       trackingCode: delivery.tracking_code || '-',
       statut: delivery.statut,
@@ -143,20 +143,20 @@ export default function DeliveriesList() {
                         </TableCell>
                         <TableCell>
                           <div>
-                            <div>{(delivery as any).users_deliveries_acheteur_id_fkey?.nom || '-'}</div>
+                            <div>{(delivery as any).acheteur?.nom || '-'}</div>
                             <div className="text-xs text-muted-foreground">
-                              {(delivery as any).users_deliveries_acheteur_id_fkey?.telephone || ''}
+                              {(delivery as any).acheteur?.telephone || ''}
                             </div>
                           </div>
                         </TableCell>
                         <TableCell>
-                          {(delivery as any).users_deliveries_vendeur_id_fkey?.nom || '-'}
+                          {(delivery as any).vendeur?.nom || '-'}
                         </TableCell>
                         <TableCell>
                           <div>
-                            <div>{(delivery as any).users_deliveries_livreur_id_fkey?.nom || 'Non assigné'}</div>
+                            <div>{(delivery as any).livreur?.nom || 'Non assigné'}</div>
                             <div className="text-xs text-muted-foreground">
-                              {(delivery as any).users_deliveries_livreur_id_fkey?.telephone || ''}
+                              {(delivery as any).livreur?.telephone || ''}
                             </div>
                           </div>
                         </TableCell>

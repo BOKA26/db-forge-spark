@@ -137,7 +137,7 @@ const ProductDetail = () => {
 
   const sizes = Array.isArray(product.sizes) && product.sizes.length > 0 
     ? product.sizes.map(String)
-    : ["S", "M", "L", "XL", "2XL", "3XL"];
+    : [];
     
   const colors = Array.isArray(product.colors) && product.colors.length > 0 
     ? product.colors.map(String)
@@ -151,12 +151,13 @@ const ProductDetail = () => {
         { name: "Graphique personnalisé", minOrder: 100 }
       ];
 
+  // Seulement les paliers renseignés par le vendeur
   const priceTiers = [
-    { range: "5 - 49 pièces", price: product.price_tier_1 || product.prix },
-    { range: "50 - 299 pièces", price: product.price_tier_2 || product.prix * 0.95 },
-    { range: "300 - 99999 pièces", price: product.price_tier_3 || product.prix * 0.85 },
-    { range: "≥ 100000 pièces", price: product.price_tier_4 || product.prix * 0.75 },
-  ];
+    { range: "5 à 49 pièces", price: product.price_tier_1 },
+    { range: "50 à 299 pièces", price: product.price_tier_2 },
+    { range: "300 pièces et plus", price: product.price_tier_3 },
+  ].filter((t) => t.price);
+  const fcfa = (n: number) => `${Math.round(Number(n)).toLocaleString("fr-FR")} FCFA`;
 
   const supplierName = product.users?.nom || product.users?.entreprise || "Fournisseur";
   const inStock = (product.stock || 0) > 0;
@@ -278,7 +279,6 @@ const ProductDetail = () => {
                       <div className="text-xs md:text-sm text-muted-foreground flex items-center gap-1 md:gap-2">
                         <span className="text-base md:text-lg">🌍</span>
                         <span>{product.origin_country || "CI"}</span>
-                        <span className="text-muted-foreground/60">• 6 ans</span>
                       </div>
                     </div>
                   </div>
@@ -297,26 +297,16 @@ const ProductDetail = () => {
                     <CardContent className="p-3 md:p-6 space-y-4 md:space-y-6">
                       {/* Price Tiers */}
                       <div className="grid grid-cols-3 gap-2 md:gap-4">
-                        {priceTiers.slice(0, 3).map((tier, idx) => (
+                        {(priceTiers.length ? priceTiers : [{ range: "Prix unitaire", price: product.prix }]).map((tier, idx) => (
                           <div key={idx} className="text-center">
                             <div className="text-[10px] md:text-xs lg:text-sm text-muted-foreground mb-1 leading-tight">{tier.range}</div>
                             <div className="text-sm md:text-xl lg:text-2xl font-bold text-primary">
-                              ${parseFloat(String(tier.price)).toFixed(2)}
+                              {fcfa(tier.price)}
                             </div>
                           </div>
                         ))}
                       </div>
                       
-                      {/* 4th tier - highlighted */}
-                      <div className="pt-3 md:pt-6 border-t">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-xs md:text-sm text-muted-foreground leading-tight">{priceTiers[3].range}</span>
-                          <span className="text-xl md:text-3xl lg:text-4xl font-bold text-primary">
-                            ${parseFloat(String(priceTiers[3].price)).toFixed(2)}
-                          </span>
-                        </div>
-                      </div>
-
                       {/* Sample Price */}
                       {product.sample_price && (
                         <div className="flex flex-col md:flex-row md:items-center gap-3 md:justify-between pt-3 md:pt-6 border-t">
@@ -325,7 +315,7 @@ const ProductDetail = () => {
                             <span className="text-xs md:text-sm font-medium">Prix échantillon:</span>
                           </div>
                           <div className="flex items-center justify-between md:justify-end gap-3">
-                            <span className="text-base md:text-lg font-bold">${parseFloat(String(product.sample_price)).toFixed(2)}</span>
+                            <span className="text-base md:text-lg font-bold">{fcfa(product.sample_price)}</span>
                             <Button variant="outline" size="sm" className="text-xs">Obtenir échantillon</Button>
                           </div>
                         </div>
@@ -360,15 +350,12 @@ const ProductDetail = () => {
               <div className="space-y-4 md:space-y-6">
                 <div className="flex items-center justify-between">
                   <h3 className="text-base md:text-lg font-bold">Variations</h3>
-                  <button className="text-xs md:text-sm text-primary hover:underline font-medium">
-                    Sélectionner maintenant
-                  </button>
                 </div>
                 
                 {/* Color Selection */}
                 <div>
                   <div className="mb-2 md:mb-3">
-                    <span className="text-xs md:text-sm font-semibold">Couleur: {selectedColor + 1}</span>
+                    <span className="text-xs md:text-sm font-semibold">Modèle {selectedColor + 1}</span>
                   </div>
                   <div className="flex gap-2 md:gap-3 flex-wrap">
                     {colors.slice(0, 6).map((color, idx) => (
@@ -400,6 +387,7 @@ const ProductDetail = () => {
                 </div>
 
                 {/* Size Selection */}
+                {sizes.length > 0 && (
                 <div>
                   <div className="mb-2 md:mb-3">
                     <span className="text-xs md:text-sm font-semibold">Taille</span>
@@ -420,6 +408,7 @@ const ProductDetail = () => {
                     ))}
                   </div>
                 </div>
+                )}
               </div>
 
               {/* Action Buttons */}
@@ -560,10 +549,6 @@ const ProductDetail = () => {
                     <span className="text-muted-foreground">Délai de livraison:</span>
                     <span className="font-medium">2-5 jours ouvrés</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Quantité minimale:</span>
-                    <span className="font-medium">{product.stock || 10} unités</span>
-                  </div>
                 </div>
               </div>
             </CardContent>
@@ -608,7 +593,7 @@ const ProductDetail = () => {
                             </p>
                             {similarProduct.price_tier_1 && (
                               <p className="text-[10px] md:text-xs text-muted-foreground mt-0.5 md:mt-1">
-                                À partir de ${parseFloat(String(similarProduct.price_tier_1)).toFixed(2)}
+                                Par lot : {fcfa(similarProduct.price_tier_1)}
                               </p>
                             )}
                           </div>

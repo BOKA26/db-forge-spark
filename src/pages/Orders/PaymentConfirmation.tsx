@@ -111,7 +111,7 @@ const PaymentConfirmation = () => {
                 Paiement confirmé !
               </h1>
               <p className="text-green-700 dark:text-green-300 mb-4">
-                Merci pour votre commande. Votre paiement a été traité avec succès.
+                Merci pour votre commande. Paiement simulé : aucun argent n'a été prélevé.
               </p>
               <div className="inline-block bg-white dark:bg-gray-800 px-4 py-2 rounded-lg">
                 <p className="text-sm text-muted-foreground">Référence de transaction</p>

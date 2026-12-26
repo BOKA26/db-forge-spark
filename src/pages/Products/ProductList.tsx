@@ -176,8 +176,6 @@ const ProductList = () => {
               const images = Array.isArray(product.images) && product.images.length > 0 
                 ? product.images.map(String) 
                 : [];
-              const randomViews = Math.floor(Math.random() * 5000) + 100;
-              const randomYears = Math.floor(Math.random() * 10) + 1;
               
               return (
                 <Link key={product.id} to={`/produit/${product.id}`}>
@@ -202,13 +200,6 @@ const ProductList = () => {
                         <div className="absolute top-3 left-3 bg-background/90 p-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity">
                           <ZoomIn className="h-5 w-5 text-foreground" />
                         </div>
-                        {/* Badges en haut */}
-                        <div className="absolute top-3 right-3 flex gap-2">
-                          <Badge variant="secondary" className="bg-background/90 text-xs">
-                            <ShieldCheck className="h-3 w-3 mr-1" />
-                            CE
-                          </Badge>
-                        </div>
                       </div>
 
                       {/* Info produit */}
@@ -229,7 +220,7 @@ const ProductList = () => {
                         {/* Stock et MOQ */}
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs md:text-sm text-muted-foreground">
-                            MOQ: {product.stock || 10} unités
+                            {product.stock ? `${product.stock} unités disponibles` : "Délai à demander"}
                           </span>
                           <Badge 
                             variant={product.stock && product.stock > 0 ? "default" : "secondary"}
@@ -246,19 +237,10 @@ const ProductList = () => {
                         
                         {/* Verified badge */}
                         <div className="flex items-center gap-2 pt-1">
-                          <Badge variant="secondary" className="bg-primary/10 text-primary hover:bg-primary/20 text-xs">
-                            <ShieldCheck className="h-3 w-3 mr-1" />
-                            Verified
-                          </Badge>
-                          <span className="text-xs text-muted-foreground">· {randomYears} ans · {product.origin_country || 'CI'}</span>
+                          <span className="text-xs text-muted-foreground">Origine : {product.origin_country || 'CI'}</span>
                         </div>
                         
-                        {/* Citation/avis (si catégorie disponible) */}
-                        {product.categorie && (
-                          <p className="text-xs text-muted-foreground italic pt-1 line-clamp-1">
-                            «{product.categorie.toLowerCase()}»
-                          </p>
-                        )}
+                        {product.categorie && <p className="text-xs text-muted-foreground">{product.categorie}</p>}
                       </div>
                     </CardContent>
                   </Card>

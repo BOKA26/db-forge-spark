@@ -52,23 +52,10 @@ export default function StartLive() {
     mutationFn: async () => {
       if (!shop) throw new Error('Boutique non trouvée');
 
-      // Initialize Agora
-      const channelName = `live_${shop.id}_${Date.now()}`;
-      await liveStreamService.current.initialize('publisher', channelName);
-      await liveStreamService.current.joinChannel();
-      const { videoTrack } = await liveStreamService.current.startBroadcast();
+      const canal = `live_${shop.id}_${Date.now()}`;
+      liveStreamService.current.initialize('publisher', canal);
+      await liveStreamService.current.startBroadcast(videoPreviewRef.current!);
 
-      // Play video in preview
-      if (videoPreviewRef.current && videoTrack) {
-        videoTrack.play(videoPreviewRef.current);
-      }
-
-      // Ensure authenticated request to Edge Function
-      const { data: sessionData } = await supabase.auth.getSession();
-      const session = sessionData?.session;
-      if (!session) throw new Error('Vous devez être connecté pour démarrer un live');
-
-      // Create live stream record via Edge Function (with explicit Authorization header)
       const { data, error } = await supabase.functions.invoke('manage-live-stream', {
         body: {
           action: 'start',
@@ -76,10 +63,8 @@ export default function StartLive() {
             titre,
             description,
             shopId: shop.id,
+            canal,
           },
-        },
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
         },
       });
 
@@ -97,22 +82,6 @@ export default function StartLive() {
         setDuration((prev) => prev + 1);
       }, 1000);
 
-      // Listen to viewers count updates
-      const channel = supabase
-        .channel(`live_${liveStream.id}`)
-        .on(
-          'postgres_changes',
-          {
-            event: 'UPDATE',
-            schema: 'public',
-            table: 'live_streams',
-            filter: `id=eq.${liveStream.id}`,
-          },
-          (payload) => {
-            setViewersCount(payload.new.viewers_count || 0);
-          }
-        )
-        .subscribe();
     },
     onError: (error: Error) => {
       toast.error(`Erreur : ${error.message}`);
@@ -126,18 +95,10 @@ export default function StartLive() {
 
       await liveStreamService.current.leaveChannel();
 
-      // Ensure authenticated request to Edge Function
-      const { data: sessionData } = await supabase.auth.getSession();
-      const session = sessionData?.session;
-      if (!session) throw new Error('Vous devez être connecté pour terminer le live');
-
       const { error } = await supabase.functions.invoke('manage-live-stream', {
         body: {
           action: 'end',
           liveStreamId,
-        },
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
         },
       });
 
@@ -149,7 +110,7 @@ export default function StartLive() {
         clearInterval(durationInterval.current);
       }
       queryClient.invalidateQueries({ queryKey: ['live-streams'] });
-      navigate('/my-shop');
+      navigate('/dashboard-vendeur');
     },
     onError: (error: Error) => {
       toast.error(`Erreur : ${error.message}`);
@@ -159,28 +120,23 @@ export default function StartLive() {
   // Preview camera before starting live
   const startPreview = async () => {
     try {
-      // Ensure we have auth before trying to get token
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (!sessionData.session) {
-        toast.error('Veuillez vous reconnecter pour lancer un live');
-        navigate('/login');
-        return;
-      }
-
-      console.log('Starting preview with authenticated session');
-      await liveStreamService.current.initialize('publisher', 'preview_channel');
-      await liveStreamService.current.joinChannel();
-      const { videoTrack } = await liveStreamService.current.startBroadcast();
-      
-      if (videoPreviewRef.current && videoTrack) {
-        videoTrack.play(videoPreviewRef.current);
-        setIsPreviewing(true);
-      }
+      await liveStreamService.current.startBroadcast(videoPreviewRef.current!);
+      setIsPreviewing(true);
     } catch (error: any) {
       console.error('Preview error:', error);
       toast.error(`Impossible d'accéder à la caméra: ${error.message}`);
     }
   };
+
+  // Relit le nombre de spectateurs
+  useEffect(() => {
+    if (!liveStreamId) return;
+    const i = setInterval(async () => {
+      const { data } = await supabase.from('live_streams').select('viewers_count').eq('id', liveStreamId).single();
+      setViewersCount(data?.viewers_count || 0);
+    }, 4000);
+    return () => clearInterval(i);
+  }, [liveStreamId]);
 
   useEffect(() => {
     // Wait for user to be loaded before starting preview
@@ -305,6 +261,11 @@ export default function StartLive() {
           <div className="space-y-4">
             <Card className="p-6">
               <h2 className="text-xl font-bold mb-4">Informations du Live</h2>
+              {liveStreamId && (
+                <a href={`/live/${liveStreamId}`} target="_blank" rel="noreferrer" className="mb-4 block font-medium text-primary underline underline-offset-4">
+                  Voir le direct comme un client (nouvel onglet)
+                </a>
+              )}
               
               {!isLive ? (
                 <>

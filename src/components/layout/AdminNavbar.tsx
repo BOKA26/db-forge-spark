@@ -20,12 +20,12 @@ export const AdminNavbar = () => {
   return (
     <nav className="border-b bg-background">
       <div className="container mx-auto px-4">
-        <div className="flex h-16 items-center justify-between">
-          <div className="flex items-center gap-6">
-            <Link to="/admin/dashboard" className="text-xl font-bold">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2 lg:flex-nowrap">
+          <div className="contents lg:flex lg:items-center lg:gap-6">
+            <Link to="/admin/dashboard" className="text-xl font-bold whitespace-nowrap">
               Admin Panel
             </Link>
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="order-last flex w-full gap-1 overflow-x-auto lg:order-none lg:w-auto lg:flex-wrap">
               <Button variant="ghost" size="sm" asChild>
                 <Link to="/admin/dashboard">
                   <LayoutDashboard className="h-4 w-4 mr-2" />

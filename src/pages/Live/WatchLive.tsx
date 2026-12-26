@@ -49,9 +49,8 @@ export default function WatchLive() {
 
     const joinLive = async () => {
       try {
-        // Initialize Agora as subscriber
-        await liveStreamService.current.initialize('subscriber', liveStream.agora_channel_id);
-        await liveStreamService.current.joinChannel();
+        liveStreamService.current.initialize('subscriber', liveStream.agora_channel_id);
+        liveStreamService.current.watch(videoContainerRef.current!, () => setIsJoined(true));
 
         // Notify backend that viewer joined
         if (user) {
@@ -63,29 +62,6 @@ export default function WatchLive() {
           });
         }
 
-        // Listen for remote users
-        const client = liveStreamService.current.getClient();
-        if (client) {
-          client.on('user-published', async (remoteUser, mediaType) => {
-            // Only handle audio and video, skip datachannel
-            if (mediaType === 'video' || mediaType === 'audio') {
-              await liveStreamService.current.subscribeToRemoteUser(remoteUser, mediaType);
-              
-              if (mediaType === 'video' && videoContainerRef.current) {
-                remoteUser.videoTrack?.play(videoContainerRef.current);
-              }
-              if (mediaType === 'audio') {
-                remoteUser.audioTrack?.play();
-              }
-            }
-          });
-
-          client.on('user-unpublished', (remoteUser) => {
-            console.log('Remote user unpublished:', remoteUser.uid);
-          });
-        }
-
-        setIsJoined(true);
       } catch (error) {
         console.error('Failed to join live:', error);
         toast.error('Impossible de rejoindre le live');
@@ -93,23 +69,6 @@ export default function WatchLive() {
     };
 
     joinLive();
-
-    // Subscribe to viewers count updates
-    const channel = supabase
-      .channel(`live_${id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'live_streams',
-          filter: `id=eq.${id}`,
-        },
-        (payload) => {
-          setViewersCount(payload.new.viewers_count || 0);
-        }
-      )
-      .subscribe();
 
     return () => {
       // Notify backend that viewer left
@@ -123,7 +82,6 @@ export default function WatchLive() {
       }
       
       liveStreamService.current.leaveChannel();
-      channel.unsubscribe();
     };
   }, [liveStream, id, user]);
 
@@ -189,7 +147,7 @@ export default function WatchLive() {
                 
                 {!isJoined && (
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <Loader2 className="w-12 h-12 text-white animate-spin" />
+                    <p className="px-6 text-center text-white">Gardez la page « direct » du vendeur ouverte dans un autre onglet pour voir la vidéo.</p>
                   </div>
                 )}
 
@@ -255,13 +213,6 @@ export default function WatchLive() {
               </Card>
             )}
 
-            {/* Chat Placeholder */}
-            <Card className="p-6">
-              <h3 className="font-semibold mb-4">💬 Chat en direct</h3>
-              <p className="text-sm text-muted-foreground text-center py-8">
-                Le chat sera bientôt disponible
-              </p>
-            </Card>
           </div>
         </div>
       </div>
